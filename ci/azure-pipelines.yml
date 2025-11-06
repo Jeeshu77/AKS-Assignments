@@ -1,0 +1,73 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  azureSubscription: 'YourAzureSubscription'
+  resourceGroup: 'YourResourceGroup'
+  aksClusterName: 'YourAKSClusterName'
+  imagePullSecret: 'YourImagePullSecret'
+  containerRegistry: 'YourContainerRegistry'
+  microservice1Image: '$(containerRegistry)/microservice-1:$(Build.BuildId)'
+  microservice2Image: '$(containerRegistry)/microservice-2:$(Build.BuildId)'
+
+stages:
+  - stage: Build
+    jobs:
+      - job: Build
+        steps:
+          - task: Docker@2
+            inputs:
+              containerRegistry: '$(containerRegistry)'
+              repository: 'microservice-1'
+              command: 'buildAndPush'
+              Dockerfile: 'app/microservice-1/Dockerfile'
+              tags: '$(Build.BuildId)'
+
+          - task: Docker@2
+            inputs:
+              containerRegistry: '$(containerRegistry)'
+              repository: 'microservice-2'
+              command: 'buildAndPush'
+              Dockerfile: 'app/microservice-2/Dockerfile'
+              tags: '$(Build.BuildId)'
+
+  - stage: Deploy
+    jobs:
+      - job: Deploy
+        steps:
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: '$(azureSubscription)'
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              inlineScript: |
+                az aks get-credentials --resource-group $(resourceGroup) --name $(aksClusterName)
+                kubectl apply -f k8s/base/microservice-1/deployment.yaml
+                kubectl apply -f k8s/base/microservice-2/deployment.yaml
+                kubectl apply -f k8s/overlays/prod/kustomization.yaml
+
+  - stage: Monitor
+    jobs:
+      - job: Monitor
+        steps:
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: '$(azureSubscription)'
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              inlineScript: |
+                # Add monitoring setup commands here
+                echo "Setting up monitoring..." 
+
+  - stage: SecurityScan
+    jobs:
+      - job: SecurityScan
+        steps:
+          - script: |
+              ./scripts/scan-terraform.sh
+            displayName: 'Run Terraform Security Scan'

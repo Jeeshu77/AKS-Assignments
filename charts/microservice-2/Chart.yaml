@@ -1,0 +1,14 @@
+name: microservice-2
+version: 0.1.0
+description: A Helm chart for deploying microservice-2 on Kubernetes
+type: application
+maintainers:
+  - name: Your Name
+    email: your.email@example.com
+keywords:
+  - microservice
+  - kubernetes
+  - helm
+sources:
+  - https://github.com/your-repo/microservice-2
+dependencies: []

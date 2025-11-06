@@ -1,0 +1,31 @@
+name: Terraform Security Scan
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  terraform-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v1
+        with:
+          terraform_version: 1.0.0
+
+      - name: Run Terrascan
+        run: |
+          docker run --rm -v $(pwd):/tf -w /tf --entrypoint terrascan terrascan/terrascan:latest scan -t tf
+
+      - name: Run TFLint
+        run: |
+          docker run --rm -v $(pwd):/tf -w /tf --entrypoint tflint tflint/tflint:latest --init
+          docker run --rm -v $(pwd):/tf -w /tf --entrypoint tflint tflint/tflint:latest

@@ -1,0 +1,13 @@
+resources:
+  - ../../base/microservice-1
+  - ../../base/microservice-2
+
+patchesStrategicMerge:
+  - deployment.yaml
+  - service.yaml
+
+configurations:
+  - prometheus.yaml
+  - grafana.yaml
+
+namespace: staging

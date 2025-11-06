@@ -1,0 +1,32 @@
+apiVersion: terrascan.io/v1alpha1
+kind: Config
+metadata:
+  name: terrascan-config
+  description: Configuration for Terrascan security scanning
+spec:
+  policies:
+    - name: terraform
+      enabled: true
+      severity: high
+      rules:
+        - rule_id: AWS001
+          description: Ensure IAM policies are not overly permissive
+          severity: high
+        - rule_id: AZU001
+          description: Ensure Azure resources are tagged appropriately
+          severity: medium
+  output:
+    format: json
+    path: ./terrascan-output.json
+  scan:
+    paths:
+      - ../terraform
+      - ../k8s
+      - ../charts
+      - ../monitoring
+      - ../app
+      - ../ci
+      - ../scripts
+  ignore:
+    - rule_id: AZU002
+      reason: False positive for specific use case

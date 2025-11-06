@@ -1,0 +1,14 @@
+name: microservice-1
+version: 0.1.0
+description: A Helm chart for Kubernetes deployment of microservice-1
+type: application
+keywords:
+  - microservice
+  - kubernetes
+  - helm
+maintainers:
+  - name: Your Name
+    email: your.email@example.com
+sources:
+  - https://github.com/your-repo/microservice-1
+dependencies: []

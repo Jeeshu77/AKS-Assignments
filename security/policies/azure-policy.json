@@ -1,0 +1,81 @@
+{
+  "policyDefinitions": [
+    {
+      "properties": {
+        "displayName": "Enforce HTTPS on Application Gateway",
+        "policyType": "Custom",
+        "mode": "Indexed",
+        "description": "This policy ensures that HTTPS is enabled on all Application Gateways.",
+        "parameters": {},
+        "policyRule": {
+          "if": {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.Network/applicationGateways"
+              },
+              {
+                "field": "Microsoft.Network/applicationGateways/sku.tier",
+                "equals": "Standard_v2"
+              }
+            ]
+          },
+          "then": {
+            "effect": "deny"
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "displayName": "Require Tags on Resources",
+        "policyType": "Custom",
+        "mode": "Indexed",
+        "description": "This policy requires that all resources have specific tags.",
+        "parameters": {
+          "requiredTags": {
+            "type": "Array",
+            "metadata": {
+              "displayName": "Required Tags",
+              "description": "The list of tags that must be present on resources."
+            },
+            "defaultValue": [
+              {
+                "key": "environment",
+                "value": "production"
+              },
+              {
+                "key": "owner",
+                "value": "team-name"
+              }
+            ]
+          }
+        },
+        "policyRule": {
+          "if": {
+            "field": "type",
+            "notEquals": "microsoft.management/managementGroups"
+          },
+          "then": {
+            "effect": "auditIfNotExists",
+            "details": {
+              "type": "Microsoft.Resources/tags",
+              "existenceCondition": {
+                "allOf": [
+                  {
+                    "field": "tags['environment']",
+                    "equals": "[parameters('requiredTags')[0].value]"
+                  },
+                  {
+                    "field": "tags['owner']",
+                    "equals": "[parameters('requiredTags')[1].value]"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

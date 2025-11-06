@@ -1,0 +1,35 @@
+name: Deploy to AKS
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up Kubernetes
+        uses: azure/setup-kubectl@v1
+        with:
+          version: 'latest'
+
+      - name: Configure Azure credentials
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Get AKS credentials
+        run: az aks get-credentials --resource-group <your-resource-group> --name <your-aks-cluster-name>
+
+      - name: Deploy to AKS
+        run: |
+          kubectl apply -k k8s/overlays/prod
+
+      - name: Monitor deployment
+        run: |
+          kubectl rollout status deployment/<your-deployment-name> -n <your-namespace>

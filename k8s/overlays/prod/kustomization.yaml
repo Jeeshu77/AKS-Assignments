@@ -1,0 +1,21 @@
+resources:
+  - ../../base/microservice-1
+  - ../../base/microservice-2
+  - ../../monitoring/prometheus
+  - ../../monitoring/grafana
+
+patchesStrategicMerge:
+  - ../../base/microservice-1/deployment.yaml
+  - ../../base/microservice-2/deployment.yaml
+
+configurations:
+  - ../../monitoring/prometheus/kustomization.yaml
+  - ../../monitoring/grafana/kustomization.yaml
+
+images:
+  - name: microservice-1
+    newName: <your-container-registry>/microservice-1
+    newTag: <your-image-tag>
+  - name: microservice-2
+    newName: <your-container-registry>/microservice-2
+    newTag: <your-image-tag>

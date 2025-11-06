@@ -1,0 +1,9 @@
+resources:
+  - deployment.yaml
+  - service.yaml
+
+configurations:
+  images:
+    - name: microservice-2
+      newName: <your-container-registry>/microservice-2
+      newTag: <your-image-tag>

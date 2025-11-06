@@ -1,0 +1,61 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "resources": [
+    {
+      "type": "Microsoft.Insights/components",
+      "apiVersion": "2015-05-01",
+      "name": "[parameters('appInsightsName')]",
+      "location": "[parameters('location')]",
+      "kind": "web",
+      "properties": {
+        "Application_Type": "web"
+      }
+    },
+    {
+      "type": "Microsoft.Insights/logProfiles",
+      "apiVersion": "2016-03-01",
+      "name": "[parameters('logProfileName')]",
+      "location": "[parameters('location')]",
+      "properties": {
+        "locations": [
+          {
+            "location": "[parameters('location')]",
+            "retentionPolicy": {
+              "enabled": true,
+              "days": 30
+            }
+          }
+        ],
+        "categories": [
+          "Write",
+          "Delete"
+        ],
+        "retentionPolicy": {
+          "enabled": true,
+          "days": 30
+        }
+      }
+    }
+  ],
+  "parameters": {
+    "appInsightsName": {
+      "type": "string",
+      "metadata": {
+        "description": "Name of the Application Insights resource."
+      }
+    },
+    "logProfileName": {
+      "type": "string",
+      "metadata": {
+        "description": "Name of the Log Profile."
+      }
+    },
+    "location": {
+      "type": "string",
+      "metadata": {
+        "description": "Location for all resources."
+      }
+    }
+  }
+}
